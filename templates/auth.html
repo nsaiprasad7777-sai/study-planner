@@ -1,0 +1,13 @@
+{# One page for both "Log in" and "Create account" #}
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Create your account" if new else "Log in" }}</h1>
+<form method="post" class="stack">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Username <input name="username" required maxlength="40"></label>
+  <label>Password <input name="password" type="password" required {% if new %}minlength="8"{% endif %}></label>
+  <button>{{ "Create account" if new else "Log in" }}</button>
+</form>
+{% if new %}<p>Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% else %}<p>New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>{% endif %}
+{% endblock %}

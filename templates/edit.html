@@ -1,0 +1,13 @@
+{# Change an existing task #}
+{% extends "base.html" %}
+{% block content %}
+<h1>Edit task</h1>
+<form method="post" class="stack">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>Task <input name="title" required maxlength="100" value="{{ task.title }}"></label>
+  <label>Subject <input name="subject" required maxlength="40" value="{{ task.subject }}"></label>
+  <label>Due date <input name="due" type="date" required value="{{ task.due }}"></label>
+  <button>Save changes</button>
+</form>
+<p><a href="{{ url_for('tasks.dashboard') }}">Cancel</a></p>
+{% endblock %}

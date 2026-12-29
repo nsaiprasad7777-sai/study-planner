@@ -1,0 +1,44 @@
+{# Progress summary, add-task form and task list #}
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ percent }}% done</h1>
+<progress max="100" value="{{ percent }}">{{ percent }}%</progress>
+<p>{{ done }} of {{ tasks|length }} tasks finished, {{ late }} overdue, {{ soon }} due within 3 days.</p>
+
+<h2>Add a task</h2>
+<form method="post" action="{{ url_for('tasks.add') }}" class="stack">
+  <input type="hidden" name="token" value="{{ token }}">
+  <label>What do you need to do? <input name="title" required maxlength="100" placeholder="Revise chapter 4"></label>
+  <label>Subject <input name="subject" required maxlength="40" placeholder="Maths"></label>
+  <label>Due date <input name="due" type="date" required></label>
+  <button>Add task</button>
+</form>
+
+<h2>Your tasks</h2>
+{% for task in tasks %}
+<article class="{{ task.status }}">
+  <div><b>{{ task.title }}</b><br>{{ task.subject }}, {{ task.due }}<br><em>{{ task.label }}</em></div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('tasks.toggle', task_id=task.id) }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button>{{ "Undo" if task.done else "Mark done" }}</button>
+    </form>
+    <a href="{{ url_for('tasks.edit', task_id=task.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}"
+          onsubmit="return confirm('Delete this task?')">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="plain">Delete</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<p>No tasks yet. Add your first one above.</p>
+{% endfor %}
+
+{% if subjects %}
+<h2>Progress by subject</h2>
+{% for name, (finished, total) in subjects.items() %}
+<label>{{ name }}: {{ finished }} of {{ total }} <progress max="{{ total }}" value="{{ finished }}"></progress></label>
+{% endfor %}
+{% endif %}
+{% endblock %}
